@@ -1,0 +1,30 @@
+.app {
+    min-height: 100vh;
+    padding: 40px;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    color: #1f2937;
+}
+
+.app h1 {
+    margin-bottom: 8px;
+}
+
+.status-card {
+    margin-top: 30px;
+    padding: 24px;
+    max-width: 500px;
+    background-color: rgb(27, 21, 21);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.success {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.error {
+    color: #dc2626;
+    font-weight: bold;
+}
