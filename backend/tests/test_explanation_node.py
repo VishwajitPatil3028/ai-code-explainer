@@ -13,7 +13,7 @@ async def test_generate_explanation(monkeypatch):
         "explanation": "The function adds two inputs.",
     }
 
-    async def mock_explain(request, ast_analysis=None):
+    async def mock_explain_with_usage(request, ast_analysis=None):
         assert request.code == "def add(a, b): return a + b"
         assert request.language == "python"
 
@@ -27,13 +27,16 @@ async def test_generate_explanation(monkeypatch):
         }
 
         return SimpleNamespace(
-            model_dump=lambda: expected_explanation
+            explanation=SimpleNamespace(model_dump=lambda: expected_explanation),
+            input_tokens=150,
+            output_tokens=80,
+            total_tokens=230,
         )
 
     monkeypatch.setattr(
         explanation_node.explanation_service,
-        "explain",
-        mock_explain,
+        "explain_with_usage",
+        mock_explain_with_usage,
     )
 
     state = {
@@ -49,9 +52,18 @@ async def test_generate_explanation(monkeypatch):
             "class_count": 0,
         },
         "explanation": None,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
         "history": [],
     }
 
     result = await explanation_node.generate_explanation(state)
 
+    # Explanation is propagated
     assert result["explanation"] == expected_explanation
+
+    # Token usage is propagated
+    assert result["input_tokens"] == 150
+    assert result["output_tokens"] == 80
+    assert result["total_tokens"] == 230

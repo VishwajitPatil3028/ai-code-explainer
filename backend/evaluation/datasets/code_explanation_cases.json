@@ -1,0 +1,87 @@
+[
+    {
+        "id": "python_001",
+        "category": "function",
+        "language": "python",
+        "code": "def add(a, b):\n    return a + b",
+        "expected_behavior": "The function accepts two parameters and returns their sum.",
+        "expected_facts": [
+            "The function is named add",
+            "It accepts two parameters",
+            "It returns the sum of the parameters"
+        ],
+        "must_not_contain": [
+            "subtracts",
+            "multiplies",
+            "divides"
+        ]
+    },
+    {
+        "id": "python_002",
+        "category": "loop",
+        "language": "python",
+        "code": "numbers = [1, 2, 3, 4]\ntotal = 0\n\nfor number in numbers:\n    total += number\n\nprint(total)",
+        "expected_behavior": "The code iterates over the list and calculates the sum of its elements, printing 10.",
+        "expected_facts": [
+            "The list contains four numbers",
+            "The loop iterates over the numbers",
+            "The total is calculated by adding each number",
+            "The final output is 10"
+        ],
+        "must_not_contain": [
+            "calculates the average",
+            "sorts the list"
+        ]
+    },
+    {
+        "id": "python_003",
+        "category": "condition",
+        "language": "python",
+        "code": "age = 20\n\nif age >= 18:\n    print('Adult')\nelse:\n    print('Minor')",
+        "expected_behavior": "The code checks whether age is at least 18 and prints Adult; otherwise, it prints Minor.",
+        "expected_facts": [
+            "The age variable is 20",
+            "The condition checks age greater than or equal to 18",
+            "The Adult branch executes",
+            "The output is Adult"
+        ],
+        "must_not_contain": [
+            "the output is Minor",
+            "checks whether age is greater than 21"
+        ]
+    },
+    {
+        "id": "python_004",
+        "category": "data_structure",
+        "language": "python",
+        "code": "student = {\n    'name': 'Rahul',\n    'marks': 85\n}\n\nprint(student['name'])\nprint(student['marks'])",
+        "expected_behavior": "The code creates a dictionary containing a student's name and marks, then prints both values.",
+        "expected_facts": [
+            "A dictionary is created",
+            "The name is Rahul",
+            "The marks are 85",
+            "Both values are printed"
+        ],
+        "must_not_contain": [
+            "creates a list",
+            "calculates the marks"
+        ]
+    },
+    {
+        "id": "python_005",
+        "category": "algorithm",
+        "language": "python",
+        "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)",
+        "expected_behavior": "The function recursively calculates the factorial of a number, with a base case for values less than or equal to one.",
+        "expected_facts": [
+            "The function is named factorial",
+            "The function uses recursion",
+            "The base case is n less than or equal to 1",
+            "The recursive case multiplies n by factorial of n minus 1"
+        ],
+        "must_not_contain": [
+            "uses iteration instead of recursion",
+            "calculates Fibonacci numbers"
+        ]
+    }
+]

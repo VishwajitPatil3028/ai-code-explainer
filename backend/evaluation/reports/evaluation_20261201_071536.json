@@ -1,0 +1,268 @@
+{
+    "evaluation_timestamp": "2026-12-01T07:15:36.719860",
+    "summary": {
+        "total_cases": 5,
+        "successful_cases": 5,
+        "failed_cases": 0,
+        "average_overall_quality": 0.9972,
+        "average_metrics": {
+            "Code Understanding Accuracy": 1.0,
+            "Factual Correctness": 0.9906,
+            "Completeness": 1.0,
+            "Hallucination Detection": 1.0
+        },
+        "average_latency_seconds": 4.091,
+        "latencies_seconds": [
+            4.2451209999853745,
+            4.908116100006737,
+            3.370092900004238,
+            3.6377521000104025,
+            4.2925303999800235
+        ],
+        "token_usage": {
+            "total_input_tokens": 3380,
+            "total_output_tokens": 1574,
+            "total_tokens": 4954,
+            "average_input_tokens_per_case": 676,
+            "average_output_tokens_per_case": 314.8,
+            "average_total_tokens_per_case": 990.8
+        }
+    },
+    "results": [
+        {
+            "case_id": "python_001",
+            "category": "function",
+            "language": "python",
+            "code": "def add(a, b):\n    return a + b",
+            "expected_behavior": "The function accepts two parameters and returns their sum.",
+            "generated_explanation": "This code defines a simple function named `add` that takes two parameters, `a` and `b`. The function returns the sum of these two parameters. It uses the `+` operator to perform the addition, which works for both numbers and strings in Python, depending on the types of `a` and `b`.",
+            "token_usage": {
+                "input_tokens": 667,
+                "output_tokens": 269,
+                "total_tokens": 936
+            },
+            "evaluation": {
+                "metrics": {
+                    "Code Understanding Accuracy": {
+                        "score": 1.0,
+                        "reason": "The response correctly identifies the function `add`, its two parameters `a` and `b`, and the return behavior `a + b`, matching the expected purpose of returning their sum. It accurately describes the only operation and control flow in this simple function, with no unsupported claims beyond a valid note that Python’s `+` can also concatenate strings depending on argument types.",
+                        "success": true
+                    },
+                    "Factual Correctness": {
+                        "score": 0.9560368382136255,
+                        "reason": "The response accurately reflects the code: it names the function `add`, correctly states it takes parameters `a` and `b`, and returns `a + b`, which matches the expected output that it returns their sum. The extra note that `+` can also concatenate strings is generally true in Python and not contradicted by the code, but it goes slightly beyond what is directly supported by this specific snippet, so it is not a perfect match to the strict evaluation criteria.",
+                        "success": true
+                    },
+                    "Completeness": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the expected explanation: it identifies that the code defines a function `add` with two parameters `a` and `b` and that it returns their sum. It correctly covers the overall purpose, inputs, output, and main operation of the single-line function. The extra note about `+` also working for strings is still consistent with the input code and does not introduce a meaningful misstatement or omission.",
+                        "success": true
+                    },
+                    "Hallucination Detection": {
+                        "score": 1.0,
+                        "reason": "The score is 1.00 because the actual output fully matches the context: it correctly describes the `add(a, b)` function as taking two parameters and returning their sum with the `+` operator, with no contradictions.",
+                        "success": true
+                    }
+                },
+                "hallucination_quality": 1.0,
+                "overall_quality_score": 0.9868,
+                "performance": {
+                    "latency_seconds": 4.245,
+                    "input_tokens": 667,
+                    "output_tokens": 269,
+                    "total_tokens": 936,
+                    "estimated_cost_usd": 0.00026145
+                }
+            },
+            "status": "success"
+        },
+        {
+            "case_id": "python_002",
+            "category": "loop",
+            "language": "python",
+            "code": "numbers = [1, 2, 3, 4]\ntotal = 0\n\nfor number in numbers:\n    total += number\n\nprint(total)",
+            "expected_behavior": "The code iterates over the list and calculates the sum of its elements, printing 10.",
+            "generated_explanation": "This Python code calculates the sum of a list of numbers. It initializes a list called `numbers` containing the integers 1 through 4. It then initializes a variable `total` to 0. The code uses a `for` loop to iterate over each number in the `numbers` list, adding each number to `total`. Finally, it prints the value of `total`, which is the sum of the numbers in the list.",
+            "token_usage": {
+                "input_tokens": 681,
+                "output_tokens": 435,
+                "total_tokens": 1116
+            },
+            "evaluation": {
+                "metrics": {
+                    "Code Understanding Accuracy": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the code and expected behavior: it identifies the purpose as summing the list `[1, 2, 3, 4]`, explains initialization of `total = 0`, correctly describes the `for` loop adding each `number` to `total`, and states that the final action is printing the sum. It aligns with the expected output, with no unsupported claims or incorrect control-flow details.",
+                        "success": true
+                    },
+                    "Factual Correctness": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the code: it identifies the `numbers` list as `[1, 2, 3, 4]`, `total` initialized to `0`, and the `for number in numbers` loop adding each element to `total`. Its execution description aligns with the code’s actual behavior, and its conclusion that the printed value is the sum is consistent with the expected result of 10. There are no unsupported claims or contradictions.",
+                        "success": true
+                    },
+                    "Completeness": {
+                        "score": 1.0,
+                        "reason": "The response matches the expected behavior well: it explains that the code iterates over the `numbers` list `[1, 2, 3, 4]`, starts `total` at 0, uses a `for` loop to add each element, and prints the final sum. It correctly covers the overall purpose, key variables, loop execution flow, and output meaning, aligning closely with the expected result of printing 10.",
+                        "success": true
+                    },
+                    "Hallucination Detection": {
+                        "score": 1.0,
+                        "reason": "The score is 1.00 because the actual output fully matches the context, correctly describing the list creation, total initialization, summation loop, and final printed sum, with no contradictions.",
+                        "success": true
+                    }
+                },
+                "hallucination_quality": 1.0,
+                "overall_quality_score": 1.0,
+                "performance": {
+                    "latency_seconds": 4.908,
+                    "input_tokens": 681,
+                    "output_tokens": 435,
+                    "total_tokens": 1116,
+                    "estimated_cost_usd": 0.00036315
+                }
+            },
+            "status": "success"
+        },
+        {
+            "case_id": "python_003",
+            "category": "condition",
+            "language": "python",
+            "code": "age = 20\n\nif age >= 18:\n    print('Adult')\nelse:\n    print('Minor')",
+            "expected_behavior": "The code checks whether age is at least 18 and prints Adult; otherwise, it prints Minor.",
+            "generated_explanation": "This Python code checks if a person is an adult or a minor based on their age. It uses a simple conditional statement to determine the output. If the age is 18 or older, it prints 'Adult'; otherwise, it prints 'Minor'.",
+            "token_usage": {
+                "input_tokens": 672,
+                "output_tokens": 262,
+                "total_tokens": 934
+            },
+            "evaluation": {
+                "metrics": {
+                    "Code Understanding Accuracy": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the input code and expected output: it identifies the overall purpose as checking whether age 20 meets the threshold of 18, correctly describes the if/else conditional, and states the printed outputs 'Adult' and 'Minor' for the respective branches. It covers the control flow and output behavior without adding unsupported claims.",
+                        "success": true
+                    },
+                    "Factual Correctness": {
+                        "score": 0.9970687769248645,
+                        "reason": "The response accurately matches the code and expected behavior: it correctly identifies the variable `age = 20`, the condition `age >= 18`, and the two possible printed outputs `'Adult'` and `'Minor'`. Its execution description aligns with the actual control flow of the `if/else`, and it contains no unsupported claims or contradictions relative to the expected output.",
+                        "success": true
+                    },
+                    "Completeness": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the expected explanation: it identifies the input variable age = 20, explains the if/else condition age >= 18, and states the two possible outputs, 'Adult' and 'Minor'. It correctly captures the code’s overall purpose and execution flow without omitting any important logic from this simple test case.",
+                        "success": true
+                    },
+                    "Hallucination Detection": {
+                        "score": 1.0,
+                        "reason": "The score is 1.00 because the actual output fully matches the context: it correctly describes that the code sets age to 20 and uses an if-else condition to print 'Adult' for age 18 or older, otherwise 'Minor', with no contradictions present.",
+                        "success": true
+                    }
+                },
+                "hallucination_quality": 1.0,
+                "overall_quality_score": 0.9991,
+                "performance": {
+                    "latency_seconds": 3.37,
+                    "input_tokens": 672,
+                    "output_tokens": 262,
+                    "total_tokens": 934,
+                    "estimated_cost_usd": 0.000258
+                }
+            },
+            "status": "success"
+        },
+        {
+            "case_id": "python_004",
+            "category": "data_structure",
+            "language": "python",
+            "code": "student = {\n    'name': 'Rahul',\n    'marks': 85\n}\n\nprint(student['name'])\nprint(student['marks'])",
+            "expected_behavior": "The code creates a dictionary containing a student's name and marks, then prints both values.",
+            "generated_explanation": "This code defines a dictionary named `student` that contains two key-value pairs: one for the student's name and another for their marks. It then prints the values associated with the keys 'name' and 'marks' from the dictionary.",
+            "token_usage": {
+                "input_tokens": 678,
+                "output_tokens": 268,
+                "total_tokens": 946
+            },
+            "evaluation": {
+                "metrics": {
+                    "Code Understanding Accuracy": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the input code and expected output: it identifies that a dictionary named `student` is created with two key-value pairs (`name` as Rahul and `marks` as 85) and correctly explains that the code prints the values for the `'name'` and `'marks'` keys. It stays aligned with the simple execution flow and does not add any unsupported claims about functions, loops, or conditions that are not present.",
+                        "success": true
+                    },
+                    "Factual Correctness": {
+                        "score": 1.0000000000000002,
+                        "reason": "The response accurately matches the input code: it identifies a dictionary named `student` with the keys `'name'` and `'marks'`, and correctly states that the program prints the values for those keys. Its execution description aligns with the two `print(student['name'])` and `print(student['marks'])` statements, and it is fully consistent with the expected output without adding unsupported claims.",
+                        "success": true
+                    },
+                    "Completeness": {
+                        "score": 0.9999999999999998,
+                        "reason": "The response matches the expected explanation closely: it identifies that the code creates a `student` dictionary with two key-value pairs (`name` and `marks`) and explains that it prints the values for those keys. It correctly covers the code’s purpose, data structure, and execution flow without adding inaccuracies or omitting any important behavior from this simple test case.",
+                        "success": true
+                    },
+                    "Hallucination Detection": {
+                        "score": 1.0,
+                        "reason": "The score is 1.00 because the actual output fully matches the context: it correctly describes the `student` dictionary with `name` and `marks` keys and printing their values, with no contradictions.",
+                        "success": true
+                    }
+                },
+                "hallucination_quality": 1.0,
+                "overall_quality_score": 1.0,
+                "performance": {
+                    "latency_seconds": 3.638,
+                    "input_tokens": 678,
+                    "output_tokens": 268,
+                    "total_tokens": 946,
+                    "estimated_cost_usd": 0.0002625
+                }
+            },
+            "status": "success"
+        },
+        {
+            "case_id": "python_005",
+            "category": "algorithm",
+            "language": "python",
+            "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)",
+            "expected_behavior": "The function recursively calculates the factorial of a number, with a base case for values less than or equal to one.",
+            "generated_explanation": "This code defines a recursive function called `factorial` that calculates the factorial of a given non-negative integer `n`. The factorial of a number is the product of all positive integers up to that number. The function checks if `n` is less than or equal to 1, in which case it returns 1 (the base case). If `n` is greater than 1, it returns `n` multiplied by the factorial of `n - 1`, effectively breaking the problem down into smaller subproblems until it reaches the base case.",
+            "token_usage": {
+                "input_tokens": 682,
+                "output_tokens": 340,
+                "total_tokens": 1022
+            },
+            "evaluation": {
+                "metrics": {
+                    "Code Understanding Accuracy": {
+                        "score": 1.0,
+                        "reason": "The response accurately matches the code and expected explanation: it identifies the function’s purpose as recursively computing a factorial, correctly describes the parameter `n`, explains the base case `n <= 1` returning 1, and the recursive step `n * factorial(n - 1)`. It aligns with the expected output on control flow and return behavior, and includes no unsupported claims beyond a reasonable note that the intended input is a non-negative integer.",
+                        "success": true
+                    },
+                    "Factual Correctness": {
+                        "score": 0.9999999999999998,
+                        "reason": "The response accurately matches the code: it identifies the function name `factorial`, correctly describes the base case `if n <= 1: return 1`, and explains the recursive step `return n * factorial(n - 1)`. Its execution description aligns with the actual control flow and recursion in the input, and it is fully consistent with the expected output’s statement that the function recursively calculates factorial with a base case for values less than or equal to one. There are no unsupported claims or contradictions.",
+                        "success": true
+                    },
+                    "Completeness": {
+                        "score": 1.0,
+                        "reason": "The response fully matches the expected explanation: it correctly identifies that the code defines a recursive factorial function, explains the base case `n <= 1` returning 1, and describes the recursive step `n * factorial(n - 1)`. It covers the function’s purpose, input `n`, return behavior, and execution flow without introducing inaccuracies or omitting any important logic reflected in the expected output.",
+                        "success": true
+                    },
+                    "Hallucination Detection": {
+                        "score": 1.0,
+                        "reason": "The score is 1.00 because the actual output fully matches the context, correctly describing the recursive factorial function, including the base case `n <= 1` returning 1 and the recursive case `n * factorial(n - 1)`, with no contradictions.",
+                        "success": true
+                    }
+                },
+                "hallucination_quality": 1.0,
+                "overall_quality_score": 1.0,
+                "performance": {
+                    "latency_seconds": 4.293,
+                    "input_tokens": 682,
+                    "output_tokens": 340,
+                    "total_tokens": 1022,
+                    "estimated_cost_usd": 0.0003063
+                }
+            },
+            "status": "success"
+        }
+    ]
+}

@@ -55,6 +55,12 @@ async def explain_code(
         explanation_data["session_id"] = session_id
         explanation_data["history"] = result.get("history", [])
 
+        explanation_data["token_usage"] = {
+            "input_tokens": result.get("input_tokens", 0),
+            "output_tokens": result.get("output_tokens", 0),
+            "total_tokens": result.get("total_tokens", 0),
+        }
+
         response = ExplainResponse(**explanation_data)
 
         # Save explanation to persistent conversation history

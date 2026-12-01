@@ -3,10 +3,11 @@ import pytest
 from app.graphs.graph import build_explanation_graph
 from app.graphs.explanation_node import explanation_service
 from app.schemas.explanation import ExplainResponse
+from types import SimpleNamespace
 
 
-async def mock_explain(request, ast_analysis=None):
-    return ExplainResponse(
+async def mock_explain_with_usage(request, ast_analysis=None):
+    explanation = ExplainResponse(
         language=request.language,
         explanation=f"Explanation for: {request.code}",
         summary=f"Summary for: {request.code}",
@@ -19,12 +20,20 @@ async def mock_explain(request, ast_analysis=None):
         },
     )
 
+    return SimpleNamespace(
+        explanation=explanation,
+        input_tokens=100,
+        output_tokens=50,
+        total_tokens=150,
+    )
+
+
 @pytest.mark.asyncio
 async def test_history_persists_across_graph_invocations(monkeypatch):
     monkeypatch.setattr(
         explanation_service,
-        "explain",
-        mock_explain,
+        "explain_with_usage",
+        mock_explain_with_usage,
     )
 
     async with AsyncSqliteSaver.from_conn_string(":memory:") as checkpointer:
@@ -43,6 +52,9 @@ async def test_history_persists_across_graph_invocations(monkeypatch):
             "language": "python",
             "ast_analysis": None,
             "explanation": None,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
         }
 
         first_result = await graph.ainvoke(first_state, config=config)
@@ -57,6 +69,9 @@ async def test_history_persists_across_graph_invocations(monkeypatch):
             "language": "python",
             "ast_analysis": None,
             "explanation": None,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
         }
 
         second_result = await graph.ainvoke(second_state, config=config)

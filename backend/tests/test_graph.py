@@ -14,15 +14,20 @@ async def test_explanation_graph(monkeypatch):
         "explanation": "The function adds two inputs.",
     }
 
-    async def mock_explain(request, ast_analysis=None):
+    async def mock_explain_with_usage(request, ast_analysis=None):
         return SimpleNamespace(
-            model_dump=lambda: expected_explanation
+            explanation=SimpleNamespace(
+                model_dump=lambda: expected_explanation
+            ),
+            input_tokens=100,
+            output_tokens=50,
+            total_tokens=150,
         )
 
     monkeypatch.setattr(
         explanation_node.explanation_service,
-        "explain",
-        mock_explain,
+        "explain_with_usage",
+        mock_explain_with_usage,
     )
 
     initial_state = {
@@ -31,13 +36,14 @@ async def test_explanation_graph(monkeypatch):
         "language": "python",
         "ast_analysis": None,
         "explanation": None,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
         "history": [],
     }
 
-    # Build the graph using the graph factory
     test_graph = graph_module.build_explanation_graph()
 
-    # Execute the graph
     result = await test_graph.ainvoke(initial_state)
 
     # Verify AST analysis
@@ -46,3 +52,8 @@ async def test_explanation_graph(monkeypatch):
 
     # Verify explanation generation
     assert result["explanation"] == expected_explanation
+
+    # Verify token usage
+    assert result["input_tokens"] == 100
+    assert result["output_tokens"] == 50
+    assert result["total_tokens"] == 150

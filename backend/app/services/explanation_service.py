@@ -1,13 +1,21 @@
 import logging
 import json
+from dataclasses import dataclass
+
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.schemas.explanation import ExplainResponse
-from app.schemas.explanation import ExplainRequest
-from app.schemas.explanation import AIExplanation, ExplainRequest
+from app.schemas.explanation import ExplainRequest, AIExplanation
 from app.services.llm_client import get_llm
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class ExplanationResult:
+    explanation: AIExplanation
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
 
 
 class ExplanationService:
@@ -15,14 +23,33 @@ class ExplanationService:
 
     def __init__(self):
         self.llm = get_llm()
-        self.structured_llm = self.llm.with_structured_output(AIExplanation)
+
+        self.structured_llm = self.llm.with_structured_output(
+            AIExplanation,
+            include_raw=True,
+        )
 
     async def explain(
         self,
         request: ExplainRequest,
         ast_analysis: dict | None = None,
     ) -> AIExplanation:
-        """Generate a structured explanation for the provided code."""
+        """Generate a structured explanation."""
+
+        result = await self.explain_with_usage(
+            request=request,
+            ast_analysis=ast_analysis,
+        )
+
+        # Maintain backward compatibility with the existing application.
+        return result.explanation
+
+    async def explain_with_usage(
+        self,
+        request: ExplainRequest,
+        ast_analysis: dict | None = None,
+    ) -> ExplanationResult:
+        """Generate an explanation and capture token usage."""
 
         messages = [
             SystemMessage(
@@ -45,7 +72,7 @@ class ExplanationService:
                     "'Unknown' instead of guessing.\n"
                     "9. Do not invent functionality, outputs, or behaviour that "
                     "does not exist in the submitted code.\n"
-                    "10. Adapt your analysis to the specified programming language.\n\n"
+                    "10. Adapt your analysis to the specified programming language.\n"
                     "11. Provide a step-by-step execution flow explaining how the code "
                     "runs from beginning to end.\n"
                     "12. Each execution step must be a separate item in the execution_flow list.\n"
@@ -81,6 +108,39 @@ class ExplanationService:
             request.language,
         )
 
-        result = await self.structured_llm.ainvoke(messages)
+        response = await self.structured_llm.ainvoke(messages)
 
-        return result
+        raw_message = response.get("raw")
+        parsed_explanation = response.get("parsed")
+        parsing_error = response.get("parsing_error")
+
+        if parsing_error:
+            raise parsing_error
+
+        if parsed_explanation is None:
+            raise ValueError("Failed to parse structured LLM response.")
+
+        usage_metadata = raw_message.usage_metadata if raw_message is not None else None
+
+        input_tokens = 0
+        output_tokens = 0
+        total_tokens = 0
+
+        if usage_metadata:
+            input_tokens = usage_metadata.get("input_tokens", 0)
+            output_tokens = usage_metadata.get("output_tokens", 0)
+            total_tokens = usage_metadata.get("total_tokens", 0)
+
+        logger.info(
+            "LLM token usage - input: %s, output: %s, total: %s",
+            input_tokens,
+            output_tokens,
+            total_tokens,
+        )
+
+        return ExplanationResult(
+            explanation=parsed_explanation,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=total_tokens,
+        )

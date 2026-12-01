@@ -28,6 +28,9 @@ def create_mock_graph(monkeypatch, result=None, side_effect=None):
                 "class_count": 0,
             },
             "explanation": result.model_dump(),
+            "input_tokens": 150,
+            "output_tokens": 80,
+            "total_tokens": 230,
             "history": [
                 {
                     "code": "def add(a, b): return a + b",
@@ -93,6 +96,7 @@ def test_valid_request_reaches_endpoint(monkeypatch):
 
     body = response.json()
 
+    # Existing response assertions
     assert body["language"] == "python"
     assert body["summary"] == "Adds two numbers."
     assert body["complexity"]["time"] == "O(1)"
@@ -100,6 +104,11 @@ def test_valid_request_reaches_endpoint(monkeypatch):
     assert len(body["history"]) == 1
     assert body["history"][0]["code"] == "def add(a, b): return a + b"
     assert body["history"][0]["language"] == "python"
+
+    # New token usage assertions
+    assert body["token_usage"]["input_tokens"] == 150
+    assert body["token_usage"]["output_tokens"] == 80
+    assert body["token_usage"]["total_tokens"] == 230
 
     mock_graph.ainvoke.assert_awaited_once()
 
