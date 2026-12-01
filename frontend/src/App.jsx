@@ -69,6 +69,7 @@ function App() {
   const [history, setHistory] = useState([]);
 
   const [result, setResult] = useState(null);
+  const [activeResultTab, setActiveResultTab] = useState("explanation");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingType, setLoadingType] = useState("");
   const [error, setError] = useState("");
@@ -156,6 +157,19 @@ function App() {
     }
   }
 
+
+  async function handleCopyOptimizedCode() {
+    if (!result?.optimized_code) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(result.optimized_code);
+    } catch (err) {
+      setError("Unable to copy optimized code.");
+    }
+  }
+
   // Explain code
   async function handleExplainCode(
     codeToExplain = code,
@@ -221,7 +235,8 @@ function App() {
       }
 
       // Update LangGraph history
-      setHistory(data.history || []);
+      const conversationData = await getConversation(conversationId);
+      setHistory(conversationData.messages || []);
 
       // Display explanation
       setResult(data);
@@ -234,7 +249,9 @@ function App() {
     }
   }
 
+
   const handleSelectHistoryItem = (item) => {
+
     let explanation = item.explanation;
 
     // Saved explanations may be stored as JSON strings
@@ -248,30 +265,44 @@ function App() {
       }
     }
 
-    // Ensure the explanation has the structure expected by the UI
+    // Normalize the complete result
     const normalizedExplanation = {
       language: explanation?.language || item.language,
       summary: explanation?.summary || "",
       explanation: explanation?.explanation || "",
+
       key_points: Array.isArray(explanation?.key_points)
         ? explanation.key_points
         : [],
+
       execution_flow: Array.isArray(explanation?.execution_flow)
         ? explanation.execution_flow
         : [],
+
       complexity: {
         time: explanation?.complexity?.time || "N/A",
         space: explanation?.complexity?.space || "N/A",
         reasoning: explanation?.complexity?.reasoning || "",
       },
+
+      // Restore optimization results
+      optimized_code:
+        explanation?.optimized_code || item.optimized_code || "",
+
+      optimization_notes:
+        explanation?.optimization_notes ||
+        item.optimization_notes ||
+        [],
     };
 
     setCode(item.code);
     setLanguage(item.language);
     setResult(normalizedExplanation);
+    setActiveResultTab("explanation");
     setSelectedCode("");
     setError(null);
   };
+
 
 
   async function handleLoadConversation(conversationId) {
@@ -305,10 +336,7 @@ function App() {
           <h2>Conversations</h2>
         </div>
 
-        <button
-          className="new-chat-button"
-          onClick={handleNewChat}
-        >
+        <button className="new-chat-button" onClick={handleNewChat}>
           + New Chat
         </button>
 
@@ -316,9 +344,7 @@ function App() {
           {isLoadingConversations ? (
             <p>Loading conversations...</p>
           ) : conversations.length === 0 ? (
-            <p className="empty-conversations">
-              No conversations yet.
-            </p>
+            <p className="empty-conversations">No conversations yet.</p>
           ) : (
             conversations.map((conversation) => (
               <div
@@ -330,6 +356,7 @@ function App() {
                 <span className="conversation-title">
                   {conversation.title}
                 </span>
+
                 <button
                   className="delete-conversation-button"
                   onClick={(event) => {
@@ -469,13 +496,11 @@ function App() {
             </div>
 
             {error && (
-              <p className="feedback-message error-message">
-                {error}
-              </p>
+              <p className="feedback-message error-message">{error}</p>
             )}
           </section>
 
-          {/* Explanation Result */}
+          {/* Result Panel */}
           <section className="result-placeholder">
             {isLoading && (
               <div className="loading-state">
@@ -508,10 +533,11 @@ function App() {
 
             {!isLoading && result && (
               <div className="result-content">
+                {/* Result Header */}
                 <div className="result-heading">
                   <div>
                     <span className="result-label">AI ANALYSIS</span>
-                    <h2>Code Explanation</h2>
+                    <h2>Code Analysis</h2>
                   </div>
 
                   <span className="language-badge">
@@ -519,53 +545,153 @@ function App() {
                   </span>
                 </div>
 
-                <section className="result-section">
-                  <h3>Summary</h3>
-                  <p>{result.summary}</p>
-                </section>
+                {/* Result Tabs */}
+                <div className="result-tabs">
+                  {/* Explanation Tab Button */}
+                  <button
+                    className={`result-tab ${activeResultTab === "explanation" ? "active" : ""
+                      }`}
+                    onClick={() => setActiveResultTab("explanation")}
+                  >
+                    Explanation
+                  </button>
 
-                <section className="result-section">
-                  <h3>Explanation</h3>
-                  <p>{result.explanation}</p>
-                </section>
+                  {/* Optimized Code Tab Button */}
+                  <button
+                    className={`result-tab ${activeResultTab === "optimized-code" ? "active" : ""
+                      }`}
+                    onClick={() => setActiveResultTab("optimized-code")}
+                  >
+                    Optimized Code
+                  </button>
 
-                <section className="result-section">
-                  <h3>Key Points</h3>
-                  <ul>
-                    {result.key_points.map((point, index) => (
-                      <li key={index}>{point}</li>
-                    ))}
-                  </ul>
-                </section>
+                  {/* Optimization Notes Tab Button */}
+                  <button
+                    className={`result-tab ${activeResultTab === "optimization-notes" ? "active" : ""
+                      }`}
+                    onClick={() => setActiveResultTab("optimization-notes")}
+                  >
+                    Optimization Notes
+                  </button>
+                </div>
 
-                <section className="result-section">
-                  <h3>Execution Flow</h3>
-                  <ol>
-                    {result.execution_flow.map((step, index) => (
-                      <li key={index}>{step}</li>
-                    ))}
-                  </ol>
-                </section>
+                {/* Explanation Tab */}
+                {activeResultTab === "explanation" && (
+                  <>
+                    <section className="result-section">
+                      <h3>Summary</h3>
+                      <p>{result.summary}</p>
+                    </section>
 
-                <section className="result-section complexity-section">
-                  <h3>Complexity Analysis</h3>
+                    <section className="result-section">
+                      <h3>Explanation</h3>
+                      <p>{result.explanation}</p>
+                    </section>
 
-                  <div className="complexity-grid">
-                    <div className="complexity-card">
-                      <span>Time Complexity</span>
-                      <strong>{result.complexity.time}</strong>
+                    <section className="result-section">
+                      <h3>Key Points</h3>
+                      <ul>
+                        {result.key_points.map((point, index) => (
+                          <li key={index}>{point}</li>
+                        ))}
+                      </ul>
+                    </section>
+
+                    <section className="result-section">
+                      <h3>Execution Flow</h3>
+                      <ol>
+                        {result.execution_flow.map((step, index) => (
+                          <li key={index}>{step}</li>
+                        ))}
+                      </ol>
+                    </section>
+
+                    <section className="result-section complexity-section">
+                      <h3>Complexity Analysis</h3>
+
+                      <div className="complexity-grid">
+                        <div className="complexity-card">
+                          <span>Time Complexity</span>
+                          <strong>{result.complexity.time}</strong>
+                        </div>
+
+                        <div className="complexity-card">
+                          <span>Space Complexity</span>
+                          <strong>{result.complexity.space}</strong>
+                        </div>
+                      </div>
+
+                      <p className="complexity-reasoning">
+                        {result.complexity.reasoning}
+                      </p>
+                    </section>
+                  </>
+                )}
+
+                {/* Optimized Code Tab - Content will be added next */}
+                {/* Optimized Code Tab Content */}
+                {activeResultTab === "optimized-code" && (
+                  <section className="result-section optimized-code-section">
+                    <div className="optimized-code-header">
+                      <h3>Optimized Code</h3>
+
+                      <button
+                        className="copy-code-button"
+                        onClick={handleCopyOptimizedCode}
+                        disabled={!result.optimized_code}
+                      >
+                        Copy Code
+                      </button>
                     </div>
 
-                    <div className="complexity-card">
-                      <span>Space Complexity</span>
-                      <strong>{result.complexity.space}</strong>
-                    </div>
-                  </div>
+                    {result.optimized_code ? (
+                      <pre className="optimized-code-block">
+                        <code
+                          className={`language-${result.language}`}
+                          dangerouslySetInnerHTML={{
+                            __html: Prism.highlight(
+                              result.optimized_code,
+                              Prism.languages[result.language] || Prism.languages.plain,
+                              result.language
+                            ),
+                          }}
+                        />
+                      </pre>
+                    ) : (
+                      <p className="empty-optimization">
+                        Optimized code is not available for this result.
+                      </p>
+                    )}
+                  </section>
+                )}
 
-                  <p className="complexity-reasoning">
-                    {result.complexity.reasoning}
-                  </p>
-                </section>
+                {/* Optimization Notes Tab - Content will be added next */}
+                {activeResultTab === "optimization-notes" && (
+                  <section className="result-section optimization-notes-section">
+                    <h3>Optimization Notes</h3>
+
+                    {result.optimization_notes &&
+                      result.optimization_notes.length > 0 ? (
+                      <div className="optimization-notes-list">
+                        {result.optimization_notes.map((note, index) => (
+                          <div className="optimization-note-card" key={index}>
+                            <div className="optimization-note-number">
+                              {index + 1}
+                            </div>
+
+                            <div className="optimization-note-content">
+                              <p>{note}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="empty-optimization">
+                        No optimization notes are available for this result.
+                      </p>
+                    )}
+                  </section>
+                )}
               </div>
             )}
           </section>

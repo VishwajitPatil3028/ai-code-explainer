@@ -4,6 +4,7 @@ from app.graphs.graph import build_explanation_graph
 from app.graphs.explanation_node import explanation_service
 from app.schemas.explanation import ExplainResponse
 from types import SimpleNamespace
+from app.graphs import optimization_node
 
 
 async def mock_explain_with_usage(request, ast_analysis=None):
@@ -28,12 +29,30 @@ async def mock_explain_with_usage(request, ast_analysis=None):
     )
 
 
+async def mock_optimize_with_usage(request, ast_analysis=None):
+    return SimpleNamespace(
+        optimization=SimpleNamespace(
+            optimized_code=request.code,
+            optimization_notes=["Mock optimization"],
+        ),
+        input_tokens=0,
+        output_tokens=0,
+        total_tokens=0,
+    )
+
+
 @pytest.mark.asyncio
 async def test_history_persists_across_graph_invocations(monkeypatch):
     monkeypatch.setattr(
         explanation_service,
         "explain_with_usage",
         mock_explain_with_usage,
+    )
+
+    monkeypatch.setattr(
+        optimization_node.optimization_service,
+        "optimize_with_usage",
+        mock_optimize_with_usage,
     )
 
     async with AsyncSqliteSaver.from_conn_string(":memory:") as checkpointer:

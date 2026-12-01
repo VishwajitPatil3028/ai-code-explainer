@@ -20,6 +20,11 @@ async def generate_explanation(state: CodeExplainerState) -> dict:
 
     return {
         "explanation": result.explanation.model_dump(),
+        # Branch-specific token usage
+        "explanation_input_tokens": result.input_tokens,
+        "explanation_output_tokens": result.output_tokens,
+        "explanation_total_tokens": result.total_tokens,
+        # Backward compatibility with existing tests and code
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,
         "total_tokens": result.total_tokens,

@@ -1,6 +1,7 @@
 import re
 import uuid
 import json
+
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,7 +19,7 @@ def generate_conversation_title(code: str, language: str) -> str:
 
     if function_match:
         name = function_match.group(1)
-        return f"{name.replace('_', ' ').title()}"
+        return name.replace("_", " ").title()
 
     # Try to extract a class name
     class_match = re.search(
@@ -28,7 +29,7 @@ def generate_conversation_title(code: str, language: str) -> str:
 
     if class_match:
         name = class_match.group(1)
-        return f"{name.replace('_', ' ').title()}"
+        return name.replace("_", " ").title()
 
     # Fallback to the first non-empty line
     first_line = next(
@@ -55,6 +56,7 @@ class ConversationService:
         async with aiosqlite.connect(self.db_path) as db:
             await db.execute("PRAGMA foreign_keys = ON")
 
+            # Create conversations table
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS conversations (
                     id TEXT PRIMARY KEY,
@@ -65,10 +67,9 @@ class ConversationService:
                 )
             """)
 
-            # Safely migrate existing databases
+            # Safely migrate conversations table
             cursor = await db.execute("PRAGMA table_info(conversations)")
             columns = await cursor.fetchall()
-
             column_names = [column[1] for column in columns]
 
             if "session_id" not in column_names:
@@ -77,6 +78,7 @@ class ConversationService:
                     ADD COLUMN session_id TEXT
                 """)
 
+            # Create messages table
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS messages (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -84,6 +86,8 @@ class ConversationService:
                     code TEXT NOT NULL,
                     language TEXT NOT NULL,
                     explanation TEXT NOT NULL,
+                    optimized_code TEXT,
+                    optimization_notes TEXT,
                     created_at TEXT NOT NULL,
 
                     FOREIGN KEY (conversation_id)
@@ -91,6 +95,23 @@ class ConversationService:
                     ON DELETE CASCADE
                 )
             """)
+
+            # Safely migrate existing messages table
+            cursor = await db.execute("PRAGMA table_info(messages)")
+            columns = await cursor.fetchall()
+            column_names = [column[1] for column in columns]
+
+            if "optimized_code" not in column_names:
+                await db.execute("""
+                    ALTER TABLE messages
+                    ADD COLUMN optimized_code TEXT
+                """)
+
+            if "optimization_notes" not in column_names:
+                await db.execute("""
+                    ALTER TABLE messages
+                    ADD COLUMN optimization_notes TEXT
+                """)
 
             await db.commit()
 
@@ -153,7 +174,7 @@ class ConversationService:
                 SELECT id, title, created_at, updated_at
                 FROM conversations
                 ORDER BY updated_at DESC
-                """)
+            """)
 
             rows = await cursor.fetchall()
 
@@ -183,7 +204,14 @@ class ConversationService:
             # Fetch conversation messages
             cursor = await db.execute(
                 """
-                SELECT id, code, language, explanation, created_at
+                SELECT
+                    id,
+                    code,
+                    language,
+                    explanation,
+                    optimized_code,
+                    optimization_notes,
+                    created_at
                 FROM messages
                 WHERE conversation_id = ?
                 ORDER BY created_at ASC
@@ -193,9 +221,30 @@ class ConversationService:
 
             messages = await cursor.fetchall()
 
+        # Normalize message data
+        message_list = []
+
+        for message in messages:
+            message_data = dict(message)
+
+            # Convert optimization notes JSON into a Python list
+            saved_notes = message_data.get("optimization_notes")
+
+            if saved_notes:
+                try:
+                    message_data["optimization_notes"] = json.loads(saved_notes)
+                except (json.JSONDecodeError, TypeError):
+                    message_data["optimization_notes"] = []
+            else:
+                message_data["optimization_notes"] = []
+
+            message_data["optimized_code"] = message_data.get("optimized_code") or ""
+
+            message_list.append(message_data)
+
         return {
             **dict(conversation),
-            "messages": [dict(message) for message in messages],
+            "messages": message_list,
         }
 
     async def delete_conversation(self, conversation_id: str) -> bool:
@@ -217,7 +266,7 @@ class ConversationService:
             if conversation is None:
                 return False
 
-            # Delete its messages first
+            # Delete its messages
             await db.execute(
                 """
                 DELETE FROM messages
@@ -245,8 +294,10 @@ class ConversationService:
         code: str,
         language: str,
         explanation: dict,
+        optimized_code: str = "",
+        optimization_notes: list[str] | None = None,
     ):
-        """Save a code explanation to a conversation."""
+        """Save explanation and optimization results to a conversation."""
 
         now = datetime.now(timezone.utc).isoformat()
 
@@ -255,11 +306,18 @@ class ConversationService:
             ensure_ascii=False,
         )
 
-        # Generate a simple title from the code
+        optimization_notes_json = json.dumps(
+            optimization_notes or [],
+            ensure_ascii=False,
+        )
+
+        optimized_code = optimized_code or ""
+
+        # Generate conversation title
         title = generate_conversation_title(code, language)
 
         async with aiosqlite.connect(self.db_path) as db:
-            # Verify that the conversation exists
+            # Verify conversation exists
             cursor = await db.execute(
                 """
                 SELECT id
@@ -286,7 +344,7 @@ class ConversationService:
 
             message_count = await cursor.fetchone()
 
-            # Save the message
+            # Save message with explanation and optimization results
             await db.execute(
                 """
                 INSERT INTO messages (
@@ -294,20 +352,24 @@ class ConversationService:
                     code,
                     language,
                     explanation,
+                    optimized_code,
+                    optimization_notes,
                     created_at
                 )
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     conversation_id,
                     code,
                     language,
                     explanation_json,
+                    optimized_code,
+                    optimization_notes_json,
                     now,
                 ),
             )
 
-            # Update the title only for the first message
+            # Update conversation title only for first message
             if message_count[0] == 0:
                 await db.execute(
                     """
@@ -318,7 +380,6 @@ class ConversationService:
                     (title, now, conversation_id),
                 )
             else:
-                # Update conversation activity timestamp
                 await db.execute(
                     """
                     UPDATE conversations

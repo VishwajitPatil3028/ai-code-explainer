@@ -5,6 +5,8 @@ import pytest
 from app.graphs import explanation_node
 from app.graphs import graph as graph_module
 
+from app.graphs import optimization_node
+
 
 @pytest.mark.asyncio
 async def test_explanation_graph(monkeypatch):
@@ -16,13 +18,28 @@ async def test_explanation_graph(monkeypatch):
 
     async def mock_explain_with_usage(request, ast_analysis=None):
         return SimpleNamespace(
-            explanation=SimpleNamespace(
-                model_dump=lambda: expected_explanation
-            ),
+            explanation=SimpleNamespace(model_dump=lambda: expected_explanation),
             input_tokens=100,
             output_tokens=50,
             total_tokens=150,
         )
+
+    async def mock_optimize_with_usage(request, ast_analysis=None):
+        return SimpleNamespace(
+            optimization=SimpleNamespace(
+                optimized_code="def add(a, b):\n    return a + b",
+                optimization_notes=["Mock optimization"],
+            ),
+            input_tokens=0,
+            output_tokens=0,
+            total_tokens=0,
+        )
+
+    monkeypatch.setattr(
+        optimization_node.optimization_service,
+        "optimize_with_usage",
+        mock_optimize_with_usage,
+    )
 
     monkeypatch.setattr(
         explanation_node.explanation_service,

@@ -70,6 +70,16 @@ class AIExplanation(BaseModel):
     complexity: ComplexityAnalysis
 
 
+class AIOptimization(BaseModel):
+    optimized_code: str = Field(
+        description="Optimized version of the original source code.",
+    )
+
+    optimization_notes: list[str] = Field(
+        description="List of improvements made to the original code.",
+    )
+
+
 # History stores the AI explanation using a well-defined schema
 class ExplanationHistoryEntry(BaseModel):
     code: str
@@ -112,4 +122,14 @@ class ExplainResponse(AIExplanation):
     token_usage: TokenUsage = Field(
         default_factory=TokenUsage,
         description="Token usage for generating the current explanation.",
+    )
+
+    optimized_code: str = Field(
+        default="",
+        description="AI-generated optimized version of the submitted code.",
+    )
+
+    optimization_notes: list[str] = Field(
+        default_factory=list,
+        description="Improvements made during code optimization.",
     )
